@@ -1,0 +1,72 @@
+services:
+  - type: web
+    name: hdsoft-ai
+    runtime: node
+    plan: starter
+    region: frankfurt
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    disk:
+      name: hdsoft-ai-data
+      mountPath: /opt/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: DATA_DIR
+        value: /opt/data
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_MODEL
+        value: gpt-5
+      - key: OPENAI_MAX_OUTPUT_TOKENS
+        value: 700
+      - key: OPENAI_IMAGE_MODEL
+        value: gpt-image-2
+      - key: PRODUCTION_IMAGE_PROVIDER
+        value: demo
+      - key: PRODUCTION_VIDEO_PROVIDER
+        value: demo
+      - key: PRODUCTION_VIDEO_ENDPOINT
+        sync: false
+      - key: FREE_START_CREDITS
+        value: 50
+      - key: CHAT_CREDIT_COST
+        value: 1
+      - key: ADMIN_BOOTSTRAP_ENABLED
+        value: true
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_USERNAME
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ADMIN_CREDITS
+        value: 999999
+      - key: ADMIN_EMAILS
+        sync: false
+      - key: PAYTR_MERCHANT_ID
+        sync: false
+      - key: PAYTR_MERCHANT_KEY
+        sync: false
+      - key: PAYTR_MERCHANT_SALT
+        sync: false
+      - key: CREDIT_CARD_PROVIDER
+        sync: false
+      - key: CREDIT_CARD_MERCHANT_ID
+        sync: false
+      - key: CREDIT_CARD_PANEL_URL
+        sync: false
+      - key: BANK_TRANSFER_BANK_NAME
+        sync: false
+      - key: BANK_TRANSFER_ACCOUNT_NAME
+        sync: false
+      - key: BANK_TRANSFER_IBAN
+        sync: false
+      - key: BANK_TRANSFER_BRANCH
+        sync: false

@@ -1,0 +1,12 @@
+{
+  "name": "ai-temel-html",
+  "version": "0.1.0",
+  "private": true,
+  "description": "HTML arayuzlu temel yapay zeka sohbet uygulamasi.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js"
+  }
+}
