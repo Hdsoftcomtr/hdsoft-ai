@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Sohbet Asistanı</title>
+    <style>
+        :root {
+            --bg-color: #f4f4f9;
+            --chat-bg: #ffffff;
+            --text-color: #333;
+            --input-bg: #fff;
+            --border-color: #ddd;
+            --user-msg-bg: #007bff;
+            --user-msg-text: #fff;
+            --ai-msg-bg: #e9ecef;
+            --ai-msg-text: #333;
+            --shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg-color: #1a1a1a;
+                --chat-bg: #2d2d2d;
+                --text-color: #e0e0e0;
+                --input-bg: #333;
+                --border-color: #444;
+                --user-msg-bg: #bb86fc;
+                --user-msg-text: #000;
+                --ai-msg-bg: #3e3e3e;
+                --ai-msg-text: #e0e0e0;
+            }
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+        
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            height: 90vh;
+            background: var(--chat-bg);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        header {
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--border-color);
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            background: var(--chat-bg);
+            z-index: 10;
+        }
+
+        #chat-box {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            line-height: 1.5;
+            word-wrap: break-word;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .user-message {
+            align-self: flex-end;
+            background-color: var(--user-msg-bg);
+            color: var(--user-msg-text);
+            border-bottom-right-radius: 4px;
+        }
+
+        .ai-message {
+            align-self: flex-start;
+            background-color: var(--ai-msg-bg);
+            color: var(--ai-msg-text);
+            border-bottom-left-radius: 4px;
+        }
+
+        .input-area {
+            padding: 15px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            gap: 10px;
+            background: var(--chat-bg);
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 12px 15px;
+            border-radius: 25px;
+            border: 1px solid var(--border-color);
+            background: var(--input-bg);
+            color: var(--text-color);
+            outline: none;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--user-msg-bg);
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 25px;
+            background-color: var(--user-msg-bg);
+            color: var(--user-msg-text);
+            cursor: pointer;
+            font-weight: bold;
+            transition: opacity 0.2s;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .typing-indicator {
+            font-style: italic;
+            font-size: 0.85rem;
+            color: var(--text-color);
+            opacity: 0.7;
+            margin-left: 10px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>🤖 AI Sohbet Asistanı</header>
+        <div id="chat-box">
+            <div class="message ai-message">Merhaba! Size nasıl yardımcı olabilirim?</div>
+        </div>
+        <div class="typing-indicator" id="typing-indicator">Yazıyor...</div>
+        <div class="input-area">
+            <input type="text" id="user-input" placeholder="Mesajınızı yazın..." autocomplete="off">
+            <button id="send-btn">Gönder</button>
+        </div>
+    </div>
+
+    <script>
+        const chatBox = document.getElementById('chat-box');
+        const userInput = document.getElementById('user-input');
+        const sendBtn = document.getElementById('send-btn');
+        const typingIndicator = document.getElementById('typing-indicator');
+
+        // Basit cevap simülasyonu (Gerçek API anahtarı eklenene kadar)
+        const mockResponses = [
+            "Bu harika bir soru! Detaylı düşünmem gerek.",
+            "Anladım, devam edin.",
+            "Bunu sizin için araştırabilirim.",
+            "İlginç bir bakış açısı.",
+            "Kesinlikle haklısınız.",
+            "Biraz daha açıklama yapabilir misiniz?"
+        ];
+
+        function addMessage(text, sender) {
+            const div = document.createElement('div');
+            div.classList.add('message', sender === 'user' ? 'user-message' : 'ai-message');
+            div.textContent = text;
+            chatBox.appendChild(div);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        async function handleSend() {
+            const text = userInput.value.trim();
+            if (!text) return;
+
+            addMessage(text, 'user');
+            userInput.value = '';
+            sendBtn.disabled = true;
+            typingIndicator.style.display = 'block';
+
+            // Gerçek API çağrısı buraya gelecek
+            // Şimdilik simüle ediyoruz
+            setTimeout(() => {
+                const randomResponse = mockResponses[Math.floor(Math.random() * mockResponses.length)];
+                addMessage(randomResponse, 'ai');
+                typingIndicator.style.display = 'none';
+                sendBtn.disabled = false;
+                userInput.focus();
+            }, 1000 + Math.random() * 1000);
+        }
+
+        sendBtn.addEventListener('click', handleSend);
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') handleSend();
+        });
+
+        userInput.focus();
+    </script>
+</body>
+</html>

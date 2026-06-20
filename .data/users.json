@@ -1,0 +1,16 @@
+{
+  "users": [
+    {
+      "id": "790cd5be-5603-454f-8414-a084a162a855",
+      "name": "Admin",
+      "email": "admin@hdsoft.local",
+      "username": "admin",
+      "passwordHash": "pbkdf2$yTp0IiQhtFjl4OgY472LJw$EcTXZMqoo40sRAhi9hHYkScLwe3XRwu7BIjenlq19DA",
+      "credits": 999999,
+      "plan": "enterprise",
+      "role": "admin",
+      "createdAt": "2026-06-20T15:11:12.208Z",
+      "updatedAt": "2026-06-20T15:11:12.208Z"
+    }
+  ]
+}
